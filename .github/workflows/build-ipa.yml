@@ -1,0 +1,37 @@
+
+name: HAPHONG IPA Builder
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build iOS IPA
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install lief pillow requests
+
+      - name: Build IPA
+        run: |
+          mkdir -p output
+          python ipa.py --mode app --output output/HAPHONG_Menu.ipa
+
+      - name: Upload IPA artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAPHONG-IPA
+          path: output/HAPHONG_Menu.ipa
+          if-no-files-found: error
